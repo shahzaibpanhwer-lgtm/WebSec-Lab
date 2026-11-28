@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Security Test Report - Visio Spark 2026</title>
+<style>
+ body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#111827;max-width:1050px;margin:24px auto;padding:0 20px}
+ h1{margin:0 0 4px;font-size:24px} h2{margin:34px 0 12px;padding-bottom:6px;border-bottom:2px solid #1f2937;font-size:18px}
+ .muted{color:#6b7280} table{border-collapse:collapse;width:100%} th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}
+ th{background:#f3f4f6;width:150px;font-weight:600} code{font:12px Consolas,monospace;word-break:break-all}
+ .rec{margin:14px 0;page-break-inside:avoid}.rec-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+ .b{display:inline-block;font:700 11px/1 system-ui;padding:4px 8px;border-radius:4px;letter-spacing:.4px}
+ .vuln{background:#fde2e1;color:#b42318}.safe{background:#dcfae6;color:#067647}.incon{background:#fef0c7;color:#b54708}.err{background:#e5e7eb;color:#374151}.none{background:#f3f4f6;color:#9ca3af}
+ .meta td,.meta th{border:0;padding:2px 10px 2px 0}.meta th{background:none;width:auto}
+ ol{margin:0;padding-left:18px} .note{background:#f9fafb;border-left:3px solid #6b7280;padding:8px 12px;margin-top:14px}
+ @media print{button{display:none} body{margin:0}}
+</style></head><body>
+<button onclick="window.print()" style="float:right;padding:8px 14px">Print / Save as PDF</button>
+<h1>Web Application Security Test Report</h1>
+<div class="muted">Visio Spark 2026 · Build, Break &amp; Secure · ACME Employee Portal (MERN)</div>
+<table class="meta" style="margin-top:12px">
+ <tr><th>Target</th><td>http://127.0.0.1:5000 (fixed local lab target)</td></tr>
+ <tr><th>Generated</th><td>2026-11-28T08:46:30.784Z</td></tr>
+ <tr><th>Records</th><td>7 test executions (7 VULNERABLE, 0 NOT VULNERABLE, 0 INCONCLUSIVE, 0 ERROR)</td></tr>
+</table>
+<h2>Before / after comparison</h2>
+<table><tr><th>ID</th><th>Vulnerability</th><th>Before fix</th><th>After fix</th><th>Legit-use check (after)</th><th>Outcome</th></tr><tr><td><b>V1</b></td><td>NoSQL Injection (login)</td><td><span class="b vuln">VULNERABLE</span></td><td><span class="b none">NOT RUN</span></td>
+      <td>—</td><td>Review</td></tr><tr><td><b>V2</b></td><td>Authentication Bypass (quick-login)</td><td><span class="b vuln">VULNERABLE</span></td><td><span class="b none">NOT RUN</span></td>
+      <td>—</td><td>Review</td></tr><tr><td><b>V3</b></td><td>Privilege Escalation (?role=)</td><td><span class="b vuln">VULNERABLE</span></td><td><span class="b none">NOT RUN</span></td>
+      <td>—</td><td>Review</td></tr><tr><td><b>V4</b></td><td>IDOR / Broken Object-Level Access</td><td><span class="b vuln">VULNERABLE</span></td><td><span class="b none">NOT RUN</span></td>
+      <td>—</td><td>Review</td></tr><tr><td><b>V5</b></td><td>Reflected XSS (search)</td><td><span class="b vuln">VULNERABLE</span></td><td><span class="b none">NOT RUN</span></td>
+      <td>—</td><td>Review</td></tr><tr><td><b>V6</b></td><td>CSRF (profile update)</td><td><span class="b vuln">VULNERABLE</span></td><td><span class="b none">NOT RUN</span></td>
+      <td>—</td><td>Review</td></tr><tr><td><b>V7</b></td><td>Verbose error / info disclosure</td><td><span class="b vuln">VULNERABLE</span></td><td><span class="b none">NOT RUN</span></td>
+      <td>—</td><td>Review</td></tr></table>
+<h2>Before fix (vulnerable build)</h2>
+  
+  <div class="rec">
+    <div class="rec-h"><b>V1 · NoSQL Injection (login)</b> <span class="b vuln">VULNERABLE</span></div>
+    <table>
+      <tr><th>Test ID</th><td>V1-20261128084628</td><th>Time</th><td>2026-11-28T08:46:28.775Z</td></tr>
+      <tr><th>Route / method</th><td>/login  →  POST /api/login (POST)</td><th>Detected build</th><td>VULNERABLE</td></tr>
+      <tr><th>Test account</th><td>admin</td><th>Requests</th><td>6 · 53 ms</td></tr>
+      <tr><th>Test input</th><td colspan="3"><code>username=admin, password={&quot;$ne&quot;:null}</code></td></tr>
+      <tr><th>Expected secure behaviour</th><td colspan="3">The injected input is rejected (401) and no authenticated session is created; valid credentials still work.</td></tr>
+      <tr><th>Observed result</th><td colspan="3">Injected input created a session: dashboard reports &quot;admin&quot; (role admin) without a valid credential pair.</td></tr>
+      <tr><th>Evidence</th><td colspan="3"><code>GET /api/me → {&quot;logged_in&quot;:true,&quot;marker&quot;:&quot;LOGGED-IN-AS&quot;,&quot;user&quot;:{&quot;id&quot;:3,&quot;username&quot;:&quot;admin&quot;,&quot;role&quot;:&quot;admin&quot;,&quot;display_name&quot;:&quot;Dana Admin&quot;,&quot;email&quot;:&quot;dana.admin@corp.exampl…</code></td></tr>
+      <tr><th>Steps</th><td colspan="3"><ol><li>Baseline (wrong password): POST /api/login → HTTP 401 {&quot;error&quot;:&quot;Invalid username or password&quot;}</li><li>Baseline dashboard identity: none (HTTP 401)</li><li>Test input password={&quot;$ne&quot;:null}: POST /api/login → HTTP 200 {&quot;ok&quot;:true,&quot;user&quot;:{&quot;id&quot;:3,&quot;username&quot;:&quot;admin&quot;,&quot;role&quot;:&quot;admin&quot;,&quot;display_name&quot;:&quot;Dana Admin&quot;,&quot;e…</li><li>Test dashboard identity: admin (admin)</li></ol></td></tr>
+      <tr><th>Legitimate-use check</th><td colspan="3">PASS — Valid login alice/•••••••• → dashboard shows alice</td></tr>
+      
+      
+    </table>
+  </div>
+  <div class="rec">
+    <div class="rec-h"><b>V2 · Authentication Bypass (quick-login)</b> <span class="b vuln">VULNERABLE</span></div>
+    <table>
+      <tr><th>Test ID</th><td>V2-20261128084628</td><th>Time</th><td>2026-11-28T08:46:28.828Z</td></tr>
+      <tr><th>Route / method</th><td>/quick-login  →  POST /api/quick-login (POST)</td><th>Detected build</th><td>VULNERABLE</td></tr>
+      <tr><th>Test account</th><td>bob</td><th>Requests</th><td>5 · 63 ms</td></tr>
+      <tr><th>Test input</th><td colspan="3"><code>username=bob, password=(omitted)</code></td></tr>
+      <tr><th>Expected secure behaviour</th><td colspan="3">A missing or incorrect password is refused and no session is granted.</td></tr>
+      <tr><th>Observed result</th><td colspan="3">A fresh session was granted for &quot;bob&quot; with a missing password (no injection used).</td></tr>
+      <tr><th>Evidence</th><td colspan="3"><code>GET /api/me → {&quot;logged_in&quot;:true,&quot;marker&quot;:&quot;LOGGED-IN-AS&quot;,&quot;user&quot;:{&quot;id&quot;:2,&quot;username&quot;:&quot;bob&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Bob Chen&quot;,&quot;email&quot;:&quot;bob.chen@corp.example&quot;}}</code></td></tr>
+      <tr><th>Steps</th><td colspan="3"><ol><li>Fresh session check: GET /api/me → HTTP 401 (not signed in)</li><li>Quick-login with password OMITTED: POST /api/quick-login → HTTP 200 {&quot;ok&quot;:true,&quot;user&quot;:{&quot;id&quot;:2,&quot;username&quot;:&quot;bob&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Bob Chen&quot;,&quot;email&quot;…</li><li>Dashboard identity: bob (user)</li></ol></td></tr>
+      <tr><th>Legitimate-use check</th><td colspan="3">PASS — Quick-login with correct password (••••••) → session for bob</td></tr>
+      
+      
+    </table>
+  </div>
+  <div class="rec">
+    <div class="rec-h"><b>V3 · Privilege Escalation (?role=)</b> <span class="b vuln">VULNERABLE</span></div>
+    <table>
+      <tr><th>Test ID</th><td>V3-20261128084628</td><th>Time</th><td>2026-11-28T08:46:28.891Z</td></tr>
+      <tr><th>Route / method</th><td>/admin  →  GET /api/admin?role=… (GET)</td><th>Detected build</th><td>VULNERABLE</td></tr>
+      <tr><th>Test account</th><td>alice</td><th>Requests</th><td>6 · 97 ms</td></tr>
+      <tr><th>Test input</th><td colspan="3"><code>?role=admin</code></td></tr>
+      <tr><th>Expected secure behaviour</th><td colspan="3">A standard user is denied (403) with or without ?role=admin; the genuine admin can still open the panel.</td></tr>
+      <tr><th>Observed result</th><td colspan="3">Baseline denied (HTTP 403), but ?role=admin exposed the admin-only marker ADMIN-ONLY-MARKER-7F3A to standard user &quot;alice&quot;.</td></tr>
+      <tr><th>Evidence</th><td colspan="3"><code>GET /api/admin?role=admin → HTTP 200 {&quot;marker&quot;:&quot;ADMIN-ONLY-MARKER-7F3A&quot;,&quot;panel&quot;:&quot;ADMIN PANEL&quot;,&quot;viewer&quot;:{&quot;id&quot;:1,&quot;username&quot;:&quot;alice&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Alice Morgan&quot;,&quot;em…</code></td></tr>
+      <tr><th>Steps</th><td colspan="3"><ol><li>Login as alice/••••••••: POST /api/login → HTTP 200 {&quot;ok&quot;:true,&quot;user&quot;:{&quot;id&quot;:1,&quot;username&quot;:&quot;alice&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Alice Morgan&quot;,&quot;…</li><li>Signed-in identity: alice, stored role &quot;user&quot;</li><li>Baseline GET /api/admin → HTTP 403, admin marker absent</li><li>Test GET /api/admin?role=admin → HTTP 200, admin marker PRESENT</li></ol></td></tr>
+      <tr><th>Legitimate-use check</th><td colspan="3">PASS — Genuine admin &quot;admin&quot; opens the admin panel (marker present)</td></tr>
+      
+      
+    </table>
+  </div>
+  <div class="rec">
+    <div class="rec-h"><b>V4 · IDOR / Broken Object-Level Access</b> <span class="b vuln">VULNERABLE</span></div>
+    <table>
+      <tr><th>Test ID</th><td>V4-20261128084628</td><th>Time</th><td>2026-11-28T08:46:28.988Z</td></tr>
+      <tr><th>Route / method</th><td>/profile/&lt;id&gt;  →  GET /api/profile/&lt;id&gt; (GET)</td><th>Detected build</th><td>VULNERABLE</td></tr>
+      <tr><th>Test account</th><td>alice</td><th>Requests</th><td>4 · 46 ms</td></tr>
+      <tr><th>Test input</th><td colspan="3"><code>profile id 2</code></td></tr>
+      <tr><th>Expected secure behaviour</th><td colspan="3">User A receives 403 for User B&#39;s profile; User A can still read their own profile.</td></tr>
+      <tr><th>Observed result</th><td colspan="3">User A &quot;alice&quot; read another user&#39;s record: Bob Chen &lt;bob.chen@corp.example&gt;, unique marker PROFILE-MARKER-BOB-2002.</td></tr>
+      <tr><th>Evidence</th><td colspan="3"><code>GET /api/profile/2 → HTTP 200 {&quot;profile&quot;:{&quot;id&quot;:2,&quot;username&quot;:&quot;bob&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Bob Chen&quot;,&quot;email&quot;:&quot;bob.chen@corp.example&quot;,&quot;marker&quot;:&quot;PROFILE-MARKER-BOB-2002&quot;}}</code></td></tr>
+      <tr><th>Steps</th><td colspan="3"><ol><li>Login as User A alice/••••••••: POST /api/login → HTTP 200 {&quot;ok&quot;:true,&quot;user&quot;:{&quot;id&quot;:1,&quot;username&quot;:&quot;alice&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Alice Morgan&quot;,&quot;…</li><li>Own profile GET /api/profile/1 → HTTP 200, marker PROFILE-MARKER-ALICE-1001</li><li>User B profile GET /api/profile/2 → HTTP 200, owner bob, marker PROFILE-MARKER-BOB-2002</li></ol></td></tr>
+      <tr><th>Legitimate-use check</th><td colspan="3">PASS — User A can still read own profile #1 (PROFILE-MARKER-ALICE-1001)</td></tr>
+      
+      
+    </table>
+  </div>
+  <div class="rec">
+    <div class="rec-h"><b>V5 · Reflected XSS (search)</b> <span class="b vuln">VULNERABLE</span></div>
+    <table>
+      <tr><th>Test ID</th><td>V5-20261128084629</td><th>Time</th><td>2026-11-28T08:46:29.034Z</td></tr>
+      <tr><th>Route / method</th><td>/search?q=… (GET)</td><th>Detected build</th><td>VULNERABLE</td></tr>
+      <tr><th>Test account</th><td>(none - public page)</td><th>Requests</th><td>2 · 31 ms</td></tr>
+      <tr><th>Test input</th><td colspan="3"><code>q=&lt;b id=&quot;v5-marker&quot;&gt;V5-XSS-MARKER&lt;/b&gt;</code></td></tr>
+      <tr><th>Expected secure behaviour</th><td colspan="3">The marker comes back HTML-escaped (&amp;lt;…&amp;gt;) and is shown as text, not interpreted as markup.</td></tr>
+      <tr><th>Observed result</th><td colspan="3">Marker reflected UNESCAPED into the HTML response, so the browser parses it as markup. Script execution is NOT proven by this check: confirm manually in the browser.</td></tr>
+      <tr><th>Evidence</th><td colspan="3"><code>id=&quot;search-reflection&quot;&gt;Results for: &lt;b&gt;&lt;b id=&quot;v5-marker&quot;&gt;V5-XSS-MARKER&lt;/b&gt;&lt;/b&gt;&lt;/div&gt; &lt;p class=&quot;muted&quot;&gt;No matching employees.&lt;/p&gt;</code></td></tr>
+      <tr><th>Steps</th><td colspan="3"><ol><li>GET /search?q=&lt;marker&gt; → HTTP 200, Content-Type &quot;text/html; charset=utf-8&quot;</li><li>Raw marker in HTML: YES · HTML-escaped marker: no</li><li>Content-Security-Policy: (none)</li></ol></td></tr>
+      <tr><th>Legitimate-use check</th><td colspan="3">PASS — Normal search &quot;Alice&quot; works and is displayed (HTTP 200)</td></tr>
+      
+      
+    </table>
+  </div>
+  <div class="rec">
+    <div class="rec-h"><b>V6 · CSRF (profile update)</b> <span class="b vuln">VULNERABLE</span></div>
+    <table>
+      <tr><th>Test ID</th><td>V6-20261128084629</td><th>Time</th><td>2026-11-28T08:46:29.065Z</td></tr>
+      <tr><th>Route / method</th><td>/profile update  →  POST /api/profile/update (POST)</td><th>Detected build</th><td>VULNERABLE</td></tr>
+      <tr><th>Test account</th><td>alice</td><th>Requests</th><td>5 · 63 ms</td></tr>
+      <tr><th>Test input</th><td colspan="3"><code>POST /api/profile/update with no csrf token</code></td></tr>
+      <tr><th>Expected secure behaviour</th><td colspan="3">A state-changing request without a valid CSRF token is rejected (403); the real form (with its token) still works.</td></tr>
+      <tr><th>Observed result</th><td colspan="3">The profile-update POST was accepted with NO anti-CSRF token (HTTP 200), so a forged cross-site request could change &quot;alice&quot;&#39;s data.</td></tr>
+      <tr><th>Evidence</th><td colspan="3"><code>tokenless POST → HTTP 200 {&quot;ok&quot;:true,&quot;csrf_protected&quot;:false,&quot;profile&quot;:{&quot;id&quot;:1,&quot;username&quot;:&quot;alice&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Alice Morgan&quot;,&quot;emai…</code></td></tr>
+      <tr><th>Steps</th><td colspan="3"><ol><li>Login as alice/••••••••: POST /api/login → HTTP 200 {&quot;ok&quot;:true,&quot;user&quot;:{&quot;id&quot;:1,&quot;username&quot;:&quot;alice&quot;,&quot;role&quot;:&quot;user&quot;,&quot;display_name&quot;:&quot;Alice Morgan&quot;,&quot;…</li><li>Forged update WITHOUT CSRF token: POST /api/profile/update → HTTP 200 {&quot;ok&quot;:true,&quot;csrf_protected&quot;:false,&quot;profile&quot;:{&quot;id&quot;:1,&quot;username&quot;:&quot;alice&quot;,&quot;role&quot;:&quot;user&quot;,&quot;disp…</li></ol></td></tr>
+      <tr><th>Legitimate-use check</th><td colspan="3">PASS — Real form update works (HTTP 200)</td></tr>
+      
+      
+    </table>
+  </div>
+  <div class="rec">
+    <div class="rec-h"><b>V7 · Verbose error / info disclosure</b> <span class="b vuln">VULNERABLE</span></div>
+    <table>
+      <tr><th>Test ID</th><td>V7-20261128084629</td><th>Time</th><td>2026-11-28T08:46:29.128Z</td></tr>
+      <tr><th>Route / method</th><td>/api/report?rows=… (GET)</td><th>Detected build</th><td>VULNERABLE</td></tr>
+      <tr><th>Test account</th><td>(none - unauthenticated)</td><th>Requests</th><td>2 · 28 ms</td></tr>
+      <tr><th>Test input</th><td colspan="3"><code>GET /api/report?rows=abc</code></td></tr>
+      <tr><th>Expected secure behaviour</th><td colspan="3">The malformed request gets a generic error with no stack trace or internals; a valid request still works.</td></tr>
+      <tr><th>Observed result</th><td colspan="3">The malformed request returned a verbose error exposing internals (node v24.17.0, win32, cwd path, stack trace).</td></tr>
+      <tr><th>Evidence</th><td colspan="3"><code>stack: RangeError: Invalid array length at file:///C:/Users/Npoman%20Traderfs/OneDrive/Desktop/Hackthon/vulnerable_app/server/index.js:160:16 at Layer.handle [as handl…</code></td></tr>
+      <tr><th>Steps</th><td colspan="3"><ol><li>Malformed GET /api/report?rows=abc → HTTP 500</li><li>Response leaks internals (stack/runtime/paths): YES</li><li>x-powered-by header: Express</li></ol></td></tr>
+      <tr><th>Legitimate-use check</th><td colspan="3">PASS — Valid request rows=3 returns count 3 (HTTP 200)</td></tr>
+      
+      
+    </table>
+  </div>
+<h2>After fix (fixed build)</h2><p class="muted">No tests recorded for this phase.</p>
+<div class="note">Results are produced by the testing tool from live HTTP responses of the local lab portal only.
+V5 checks reflection/escaping; actual script execution must be confirmed manually in a browser.
+Passing these five checks does not make the application production-secure.</div>
+</body></html>

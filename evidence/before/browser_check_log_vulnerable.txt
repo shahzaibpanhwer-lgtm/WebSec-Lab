@@ -1,0 +1,10 @@
+V1 injected login -> HTTP 200
+saved V1_dashboard_after_injection_vulnerable.png  (url: http://127.0.0.1:5000/dashboard)
+saved V2_quick_login_no_password_vulnerable.png  (url: http://127.0.0.1:5000/dashboard)
+saved legit_login_alice_dashboard_vulnerable.png  (url: http://127.0.0.1:5000/dashboard)
+saved V3_admin_baseline_alice_vulnerable.png  (url: http://127.0.0.1:5000/admin)
+saved V3_admin_role_param_alice_vulnerable.png  (url: http://127.0.0.1:5000/admin?role=admin)
+saved V4_own_profile_alice_vulnerable.png  (url: http://127.0.0.1:5000/profile/1)
+saved V4_profile2_as_alice_vulnerable.png  (url: http://127.0.0.1:5000/profile/2)
+V5 script execution in browser: YES - alert("V5 local XSS demo") fired
+saved V5_alert_payload_page_vulnerable.png  (url: http://127.0.0.1:5000/search?q=%3Cimg%20src%3Dx%20onerror%3D%22alert(%27V5%20local%20XSS%20demo%27)%22%3E)

@@ -1,0 +1,7 @@
+V1 request/response captured from the browser (Edge, DevTools protocol), 2026-11-28T07:20:15.981Z
+
+> POST http://127.0.0.1:5000/api/login
+> Content-Type: application/json
+> body: {"username":"admin","password":{"$ne":null}}
+< HTTP 200
+< body: {"ok":true,"user":{"id":3,"username":"admin","role":"admin","display_name":"Dana Admin","email":"dana.admin@corp.example"}}

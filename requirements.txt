@@ -1,0 +1,25 @@
+# Visio Spark 2026 - Build, Break & Secure  (MERN stack submission)
+#
+# This project is MongoDB + Express + React + Node.js, so dependencies are
+# managed by npm (each app's package.json / package-lock.json), not pip.
+# Install everything with:   install_all.bat
+#
+# ---- Runtime ----
+Node.js >= 18            (tested: Node 24.17.0, npm 11.13.0)
+MongoDB                  (auto-provided by mongodb-memory-server: a real mongod
+                          binary downloaded once on first start, bound to
+                          127.0.0.1 only. Set MONGO_URI to use your own MongoDB.)
+A modern browser         (Edge / Chrome / Firefox) + DevTools for manual checks
+
+# ---- vulnerable_app/ and fixed_app/ (npm) ----
+express@^4.21.2          # web server / API
+express-session@^1.18.1  # server-side sessions
+mongoose@^8.9.5          # MongoDB ODM
+mongodb-memory-server@^10.1.3   # self-contained local MongoDB
+react@^18.3.1, react-dom@^18.3.1, vite@^6.0.7, @vitejs/plugin-react@^4.3.4  # UI build
+
+# ---- pentest_tool/ (npm) ----
+express@^4.21.2          # tool API + dashboard server
+react@^18.3.1, react-dom@^18.3.1, vite@^6.0.7, @vitejs/plugin-react@^4.3.4  # dashboard UI
+# HTTP client: Node's built-in fetch (no extra package)
+# Password hashing in fixed_app: Node's built-in crypto.scrypt (no extra package)

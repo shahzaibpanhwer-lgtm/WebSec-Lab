@@ -1,0 +1,218 @@
+{
+  "target": "http://127.0.0.1:5000",
+  "generated_at": "2026-11-28T08:46:30.784Z",
+  "counts": "7 VULNERABLE, 0 NOT VULNERABLE, 0 INCONCLUSIVE, 0 ERROR",
+  "results": [
+    {
+      "test_id": "V1-20261128084628",
+      "vuln_id": "V1",
+      "name": "NoSQL Injection (login)",
+      "target_url": "http://127.0.0.1:5000",
+      "route": "/login  →  POST /api/login",
+      "method": "POST",
+      "timestamp": "2026-11-28T08:46:28.775Z",
+      "phase": "before-fix",
+      "target_build": "VULNERABLE",
+      "expected": "The injected input is rejected (401) and no authenticated session is created; valid credentials still work.",
+      "remediation": "Accept only string credentials, look the user up by username with a parameterised {$eq} filter (plus Mongoose sanitizeFilter), and verify a salted scrypt password hash.",
+      "status": "VULNERABLE",
+      "observed": "Injected input created a session: dashboard reports \"admin\" (role admin) without a valid credential pair.",
+      "steps": [
+        "Baseline (wrong password): POST /api/login → HTTP 401 {\"error\":\"Invalid username or password\"}",
+        "Baseline dashboard identity: none (HTTP 401)",
+        "Test input password={\"$ne\":null}: POST /api/login → HTTP 200 {\"ok\":true,\"user\":{\"id\":3,\"username\":\"admin\",\"role\":\"admin\",\"display_name\":\"Dana Admin\",\"e…",
+        "Test dashboard identity: admin (admin)"
+      ],
+      "regression": {
+        "status": "PASS",
+        "detail": "Valid login alice/•••••••• → dashboard shows alice"
+      },
+      "account": "admin",
+      "input": "username=admin, password={\"$ne\":null}",
+      "evidence": "GET /api/me → {\"logged_in\":true,\"marker\":\"LOGGED-IN-AS\",\"user\":{\"id\":3,\"username\":\"admin\",\"role\":\"admin\",\"display_name\":\"Dana Admin\",\"email\":\"dana.admin@corp.exampl…",
+      "requests": 6,
+      "duration_ms": 53,
+      "error": ""
+    },
+    {
+      "test_id": "V2-20261128084628",
+      "vuln_id": "V2",
+      "name": "Authentication Bypass (quick-login)",
+      "target_url": "http://127.0.0.1:5000",
+      "route": "/quick-login  →  POST /api/quick-login",
+      "method": "POST",
+      "timestamp": "2026-11-28T08:46:28.828Z",
+      "phase": "before-fix",
+      "target_build": "VULNERABLE",
+      "expected": "A missing or incorrect password is refused and no session is granted.",
+      "remediation": "Quick-login now calls the same authenticate() routine as normal login (typed input + hashed password check).",
+      "status": "VULNERABLE",
+      "observed": "A fresh session was granted for \"bob\" with a missing password (no injection used).",
+      "steps": [
+        "Fresh session check: GET /api/me → HTTP 401 (not signed in)",
+        "Quick-login with password OMITTED: POST /api/quick-login → HTTP 200 {\"ok\":true,\"user\":{\"id\":2,\"username\":\"bob\",\"role\":\"user\",\"display_name\":\"Bob Chen\",\"email\"…",
+        "Dashboard identity: bob (user)"
+      ],
+      "regression": {
+        "status": "PASS",
+        "detail": "Quick-login with correct password (••••••) → session for bob"
+      },
+      "account": "bob",
+      "input": "username=bob, password=(omitted)",
+      "evidence": "GET /api/me → {\"logged_in\":true,\"marker\":\"LOGGED-IN-AS\",\"user\":{\"id\":2,\"username\":\"bob\",\"role\":\"user\",\"display_name\":\"Bob Chen\",\"email\":\"bob.chen@corp.example\"}}",
+      "requests": 5,
+      "duration_ms": 63,
+      "error": ""
+    },
+    {
+      "test_id": "V3-20261128084628",
+      "vuln_id": "V3",
+      "name": "Privilege Escalation (?role=)",
+      "target_url": "http://127.0.0.1:5000",
+      "route": "/admin  →  GET /api/admin?role=…",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:46:28.891Z",
+      "phase": "before-fix",
+      "target_build": "VULNERABLE",
+      "expected": "A standard user is denied (403) with or without ?role=admin; the genuine admin can still open the panel.",
+      "remediation": "The role is read from the trusted database record of the session user; client-supplied role values are ignored.",
+      "status": "VULNERABLE",
+      "observed": "Baseline denied (HTTP 403), but ?role=admin exposed the admin-only marker ADMIN-ONLY-MARKER-7F3A to standard user \"alice\".",
+      "steps": [
+        "Login as alice/••••••••: POST /api/login → HTTP 200 {\"ok\":true,\"user\":{\"id\":1,\"username\":\"alice\",\"role\":\"user\",\"display_name\":\"Alice Morgan\",\"…",
+        "Signed-in identity: alice, stored role \"user\"",
+        "Baseline GET /api/admin → HTTP 403, admin marker absent",
+        "Test GET /api/admin?role=admin → HTTP 200, admin marker PRESENT"
+      ],
+      "regression": {
+        "status": "PASS",
+        "detail": "Genuine admin \"admin\" opens the admin panel (marker present)"
+      },
+      "account": "alice",
+      "input": "?role=admin",
+      "evidence": "GET /api/admin?role=admin → HTTP 200 {\"marker\":\"ADMIN-ONLY-MARKER-7F3A\",\"panel\":\"ADMIN PANEL\",\"viewer\":{\"id\":1,\"username\":\"alice\",\"role\":\"user\",\"display_name\":\"Alice Morgan\",\"em…",
+      "requests": 6,
+      "duration_ms": 97,
+      "error": ""
+    },
+    {
+      "test_id": "V4-20261128084628",
+      "vuln_id": "V4",
+      "name": "IDOR / Broken Object-Level Access",
+      "target_url": "http://127.0.0.1:5000",
+      "route": "/profile/<id>  →  GET /api/profile/<id>",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:46:28.988Z",
+      "phase": "before-fix",
+      "target_build": "VULNERABLE",
+      "expected": "User A receives 403 for User B's profile; User A can still read their own profile.",
+      "remediation": "Every profile request checks ownership (session uid === id) or a database-verified admin role.",
+      "status": "VULNERABLE",
+      "observed": "User A \"alice\" read another user's record: Bob Chen <bob.chen@corp.example>, unique marker PROFILE-MARKER-BOB-2002.",
+      "steps": [
+        "Login as User A alice/••••••••: POST /api/login → HTTP 200 {\"ok\":true,\"user\":{\"id\":1,\"username\":\"alice\",\"role\":\"user\",\"display_name\":\"Alice Morgan\",\"…",
+        "Own profile GET /api/profile/1 → HTTP 200, marker PROFILE-MARKER-ALICE-1001",
+        "User B profile GET /api/profile/2 → HTTP 200, owner bob, marker PROFILE-MARKER-BOB-2002"
+      ],
+      "regression": {
+        "status": "PASS",
+        "detail": "User A can still read own profile #1 (PROFILE-MARKER-ALICE-1001)"
+      },
+      "account": "alice",
+      "input": "profile id 2",
+      "evidence": "GET /api/profile/2 → HTTP 200 {\"profile\":{\"id\":2,\"username\":\"bob\",\"role\":\"user\",\"display_name\":\"Bob Chen\",\"email\":\"bob.chen@corp.example\",\"marker\":\"PROFILE-MARKER-BOB-2002\"}}",
+      "requests": 4,
+      "duration_ms": 46,
+      "error": ""
+    },
+    {
+      "test_id": "V5-20261128084629",
+      "vuln_id": "V5",
+      "name": "Reflected XSS (search)",
+      "target_url": "http://127.0.0.1:5000",
+      "route": "/search?q=…",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:46:29.034Z",
+      "phase": "before-fix",
+      "target_build": "VULNERABLE",
+      "expected": "The marker comes back HTML-escaped (&lt;…&gt;) and is shown as text, not interpreted as markup.",
+      "remediation": "All values written into the page are HTML-escaped; a Content-Security-Policy blocks inline script as defence in depth.",
+      "status": "VULNERABLE",
+      "observed": "Marker reflected UNESCAPED into the HTML response, so the browser parses it as markup. Script execution is NOT proven by this check: confirm manually in the browser.",
+      "steps": [
+        "GET /search?q=<marker> → HTTP 200, Content-Type \"text/html; charset=utf-8\"",
+        "Raw marker in HTML: YES · HTML-escaped marker: no",
+        "Content-Security-Policy: (none)"
+      ],
+      "regression": {
+        "status": "PASS",
+        "detail": "Normal search \"Alice\" works and is displayed (HTTP 200)"
+      },
+      "account": "(none - public page)",
+      "input": "q=<b id=\"v5-marker\">V5-XSS-MARKER</b>",
+      "evidence": "id=\"search-reflection\">Results for: <b><b id=\"v5-marker\">V5-XSS-MARKER</b></b></div> <p class=\"muted\">No matching employees.</p>",
+      "requests": 2,
+      "duration_ms": 31,
+      "error": ""
+    },
+    {
+      "test_id": "V6-20261128084629",
+      "vuln_id": "V6",
+      "name": "CSRF (profile update)",
+      "target_url": "http://127.0.0.1:5000",
+      "route": "/profile update  →  POST /api/profile/update",
+      "method": "POST",
+      "timestamp": "2026-11-28T08:46:29.065Z",
+      "phase": "before-fix",
+      "target_build": "VULNERABLE",
+      "expected": "A state-changing request without a valid CSRF token is rejected (403); the real form (with its token) still works.",
+      "remediation": "A per-session synchronizer token is required on every update, and cookies use SameSite=strict.",
+      "status": "VULNERABLE",
+      "observed": "The profile-update POST was accepted with NO anti-CSRF token (HTTP 200), so a forged cross-site request could change \"alice\"'s data.",
+      "steps": [
+        "Login as alice/••••••••: POST /api/login → HTTP 200 {\"ok\":true,\"user\":{\"id\":1,\"username\":\"alice\",\"role\":\"user\",\"display_name\":\"Alice Morgan\",\"…",
+        "Forged update WITHOUT CSRF token: POST /api/profile/update → HTTP 200 {\"ok\":true,\"csrf_protected\":false,\"profile\":{\"id\":1,\"username\":\"alice\",\"role\":\"user\",\"disp…"
+      ],
+      "regression": {
+        "status": "PASS",
+        "detail": "Real form update works (HTTP 200)"
+      },
+      "account": "alice",
+      "input": "POST /api/profile/update with no csrf token",
+      "evidence": "tokenless POST → HTTP 200 {\"ok\":true,\"csrf_protected\":false,\"profile\":{\"id\":1,\"username\":\"alice\",\"role\":\"user\",\"display_name\":\"Alice Morgan\",\"emai…",
+      "requests": 5,
+      "duration_ms": 63,
+      "error": ""
+    },
+    {
+      "test_id": "V7-20261128084629",
+      "vuln_id": "V7",
+      "name": "Verbose error / info disclosure",
+      "target_url": "http://127.0.0.1:5000",
+      "route": "/api/report?rows=…",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:46:29.128Z",
+      "phase": "before-fix",
+      "target_build": "VULNERABLE",
+      "expected": "The malformed request gets a generic error with no stack trace or internals; a valid request still works.",
+      "remediation": "Validate input, return a generic 400, disable the x-powered-by header and never send stack traces to the client.",
+      "status": "VULNERABLE",
+      "observed": "The malformed request returned a verbose error exposing internals (node v24.17.0, win32, cwd path, stack trace).",
+      "steps": [
+        "Malformed GET /api/report?rows=abc → HTTP 500",
+        "Response leaks internals (stack/runtime/paths): YES",
+        "x-powered-by header: Express"
+      ],
+      "regression": {
+        "status": "PASS",
+        "detail": "Valid request rows=3 returns count 3 (HTTP 200)"
+      },
+      "account": "(none - unauthenticated)",
+      "input": "GET /api/report?rows=abc",
+      "evidence": "stack: RangeError: Invalid array length at file:///C:/Users/Npoman%20Traderfs/OneDrive/Desktop/Hackthon/vulnerable_app/server/index.js:160:16 at Layer.handle [as handl…",
+      "requests": 2,
+      "duration_ms": 28,
+      "error": ""
+    }
+  ]
+}

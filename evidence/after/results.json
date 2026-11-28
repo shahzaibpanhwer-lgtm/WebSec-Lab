@@ -1,0 +1,7 @@
+{
+  "target": "http://127.0.0.1:5000",
+  "generated_at": "2026-11-28T08:46:30.784Z",
+  "counts": "7 VULNERABLE, 0 NOT VULNERABLE, 0 INCONCLUSIVE, 0 ERROR",
+  "phase": "after-fix",
+  "results": []
+}

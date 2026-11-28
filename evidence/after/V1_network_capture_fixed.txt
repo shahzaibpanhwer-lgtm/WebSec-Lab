@@ -1,0 +1,7 @@
+V1 request/response captured from the browser (Edge, DevTools protocol), 2026-11-28T07:19:21.137Z
+
+> POST http://127.0.0.1:5000/api/login
+> Content-Type: application/json
+> body: {"username":"admin","password":{"$ne":null}}
+< HTTP 401
+< body: {"error":"Invalid username or password"}
